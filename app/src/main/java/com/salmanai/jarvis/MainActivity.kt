@@ -10,7 +10,10 @@ import android.widget.*
 import android.graphics.Color
 import android.view.Gravity
 import java.util.Locale
-
+import org.json.JSONObject
+import java.net.HttpURLConnection
+import java.net.URL
+import kotlin.concurrent.thread
 class MainActivity : Activity() {
 
     private val BACKEND_URL = "https://script.google.com/macros/s/AKfycbz8pelqo0Qn9f-tLRqLh7v1ULxuOhXMTO-XY2AyTmGZMeZPlx9TVTQXku16IlHlSPxK/exec"
@@ -64,10 +67,14 @@ class MainActivity : Activity() {
         voice.text = "TALK TO SALMAN"
 
         send.setOnClickListener {
-            val message = input.text.toString().trim()
-            if (message.isNotEmpty()) {
-                chat.text = "You: $message\n\nSalman: AI connection will be added next."
-                input.text.clear()
+    val message = input.text.toString().trim()
+
+    if (message.isNotEmpty()) {
+        chat.text = "You: $message\n\nSalman: Thinking..."
+        input.text.clear()
+        sendToGemini(message)
+    }
+        }
             }
         }
 
