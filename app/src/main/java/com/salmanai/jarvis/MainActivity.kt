@@ -5,52 +5,69 @@ import android.app.Activity
 import android.os.Bundle
 import android.content.Intent
 import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
 import android.widget.*
 import android.graphics.Color
 import android.view.Gravity
-import android.view.ViewGroup
-import android.graphics.Typeface
+import java.util.Locale
 
 class MainActivity : Activity() {
+
+    private var speaker: TextToSpeech? = null
+    private lateinit var input: EditText
+    private lateinit var chat: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        speaker = TextToSpeech(this) {
+            if (it == TextToSpeech.SUCCESS) {
+                speaker?.language = Locale.US
+            }
+        }
+
         val layout = LinearLayout(this)
         layout.orientation = LinearLayout.VERTICAL
-        layout.gravity = Gravity.CENTER
-        layout.setPadding(24, 40, 24, 24)
+        layout.setPadding(24, 35, 24, 24)
         layout.setBackgroundColor(Color.rgb(5, 12, 25))
 
         val title = TextView(this)
         title.text = "SALMAN AI"
-        title.textSize = 34f
+        title.textSize = 32f
         title.setTextColor(Color.CYAN)
-        title.typeface = Typeface.DEFAULT_BOLD
         title.gravity = Gravity.CENTER
 
-        val subtitle = TextView(this)
-        subtitle.text = "YOUR PERSONAL AI ASSISTANT"
-        subtitle.textSize = 13f
-        subtitle.setTextColor(Color.WHITE)
-        subtitle.gravity = Gravity.CENTER
-
         val status = TextView(this)
-        status.text = "SALMAN IS READY"
-        status.textSize = 18f
-        status.setTextColor(Color.GREEN)
+        status.text = "YOUR PERSONAL AI ASSISTANT"
+        status.setTextColor(Color.WHITE)
         status.gravity = Gravity.CENTER
 
-        val input = EditText(this)
-        input.hint = "Talk to Salman..."
-        input.setHintTextColor(Color.GRAY)
+        chat = TextView(this)
+        chat.text = "Salman: Assalamualaikum! I am ready."
+        chat.textSize = 17f
+        chat.setTextColor(Color.GREEN)
+        chat.setPadding(10, 30, 10, 30)
+
+        input = EditText(this)
+        input.hint = "Message Salman..."
         input.setTextColor(Color.WHITE)
-        input.setSingleLine(false)
+        input.setHintTextColor(Color.GRAY)
 
-        val button = Button(this)
-        button.text = "TALK TO SALMAN"
+        val send = Button(this)
+        send.text = "SEND MESSAGE"
 
-        button.setOnClickListener {
+        val voice = Button(this)
+        voice.text = "TALK TO SALMAN"
+
+        send.setOnClickListener {
+            val message = input.text.toString().trim()
+            if (message.isNotEmpty()) {
+                chat.text = "You: $message\n\nSalman: AI connection will be added next."
+                input.text.clear()
+            }
+        }
+
+        voice.setOnClickListener {
             val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
             intent.putExtra(
                 RecognizerIntent.EXTRA_LANGUAGE_MODEL,
@@ -64,20 +81,19 @@ class MainActivity : Activity() {
         }
 
         layout.addView(title)
-        layout.addView(subtitle)
         layout.addView(status)
-
-        layout.addView(input, LinearLayout.LayoutParams(
-            ViewGroup.LayoutParams.MATCH_PARENT, 150
-        ))
-
-        layout.addView(button)
+        layout.addView(chat)
+        layout.addView(input)
+        layout.addView(send)
+        layout.addView(voice)
 
         setContentView(layout)
     }
 
     override fun onActivityResult(
-        requestCode: Int, resultCode: Int, data: Intent?
+        requestCode: Int,
+        resultCode: Int,
+        data: Intent?
     ) {
         super.onActivityResult(requestCode, resultCode, data)
 
@@ -85,10 +101,16 @@ class MainActivity : Activity() {
             val result = data?.getStringArrayListExtra(
                 RecognizerIntent.EXTRA_RESULTS
             )
-            Toast.makeText(
-                this, result?.firstOrNull() ?: "",
-                Toast.LENGTH_LONG
-            ).show()
+            val message = result?.firstOrNull() ?: ""
+
+            input.setText(message)
+            chat.text = "You: $message"
         }
+    }
+
+    override fun onDestroy() {
+        speaker?.stop()
+        speaker?.shutdown()
+        super.onDestroy()
     }
 }
