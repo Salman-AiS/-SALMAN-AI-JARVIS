@@ -105,6 +105,61 @@ class MainActivity : Activity() {
         requestCode: Int,
         resultCode: Int,
         data: Intent?
+            
+private fun sendToGemini(message: String) {
+    thread {
+        try {
+            val url = URL(BACKEND_URL)
+            val connection = url.openConnection() as HttpURLConnection
+
+            connection.requestMethod = "POST"
+            connection.doOutput = true
+            connection.connectTimeout = 30000
+            connection.readTimeout = 60000
+            connection.setRequestProperty(
+                "Content-Type",
+                "application/json"
+            )
+
+            val json = JSONObject()
+json.put("message", message)
+
+            connection.outputStream.use {
+                it.write(json.toString().toByteArray(Charsets.UTF_8))
+            }
+
+            val result = connection.inputStream.bufferedReader().use {
+                it.readText()
+            }
+
+            val reply = JSONObject(result)
+                .getJSONArray("candidates")
+                .getJSONObject(0)
+                .getJSONObject("content")
+                .getJSONArray("parts")
+                .getJSONObject(0)
+                .getString("text")
+
+            runOnUiThread {
+                chat.text = "You: $message\n\nSalman: $reply"
+                speaker?.speak(
+                    reply,
+                    TextToSpeech.QUEUE_FLUSH,
+                    null,
+                    "salman_reply"
+                )
+            }
+
+            connection.disconnect()
+
+        } catch (e: Exception) {
+            runOnUiThread {
+                chat.text = "Salman: Connection error: ${e.message}"
+            }
+        }
+    }
+}
+
     ) {
         super.onActivityResult(requestCode, resultCode, data)
 
