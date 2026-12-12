@@ -13,6 +13,10 @@ import java.util.Locale
 
 class MainActivity : Activity() {
 
+    private val BACKEND_URL = "https://script.google.com/macros/s/AKfycbz8pelqo0Qn9f-tLRqLh7v1ULxuOhXMTO-XY2AyTmGZMeZPlx9TVTQXku16IlHlSPxK/exec"
+
+    private var speaker: TextToSpeech? = null
+
     private var speaker: TextToSpeech? = null
     private lateinit var input: EditText
     private lateinit var chat: TextView
